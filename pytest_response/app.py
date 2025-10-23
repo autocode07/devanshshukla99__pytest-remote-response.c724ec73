@@ -352,12 +352,8 @@ class Response:
 
         # Load interceptor
         spec = importlib.util.spec_from_file_location(mock.name, str(mock))
-        mock_lib = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mock_lib)
         mock_lib.response = self
-
-        # Register for future use.
-        self._registered_mocks[mock.stem] = mock_lib
         log.debug(f"{mock.name} registered")
         return
 
