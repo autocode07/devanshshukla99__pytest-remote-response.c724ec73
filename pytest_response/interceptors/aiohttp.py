@@ -72,15 +72,8 @@ def install():
     """
     Method to monkey patch the library call with the wrapped one.
     """
-    _aiohttpget = aiohttp.ClientResponse.text
-    naiohttpget = get_wrapper(_aiohttpget)
-
-    _create_aio = aiohttp.ClientSession.get
-    ncreate_aio = create_wrapper(_create_aio)
-
-    response.mpatch.setattr("aiohttp.ClientSession.get", ncreate_aio)
-    response.mpatch.setattr("aiohttp.ClientResponse.text", naiohttpget)
-    return
+    response.mpatch.setattr(aiohttp.ClientSession, "get", create_wrapper(aiohttp.ClientSession.get))
+    response.mpatch.setattr(aiohttp.ClientResponse, "text", get_wrapper(aiohttp.ClientResponse.text))
 
 
 def uninstall():
