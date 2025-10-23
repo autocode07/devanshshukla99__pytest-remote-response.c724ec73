@@ -336,6 +336,15 @@ class Response:
         return self._registered_mocks
 
     def register(self, mock: Union[str, list]) -> None:
+        mock_lib = importlib.util.module_from_spec(spec)
+        log.debug(f"{mock.name} registered")
+
+        # Register for future use.
+        self._registered_mocks[mock.stem] = mock_lib
+        if type(mock) is list:
+            for _mock in mock:
+                self.register(_mock)
+            return
         """
         Registers interceptor modules; applies using :meth:`Response.apply`
 
@@ -344,22 +353,13 @@ class Response:
         mock : `str`, `list`
             Interceptor; check :meth:`Response.available` for more info.
         """
-        if type(mock) is list:
-            for _mock in mock:
-                self.register(_mock)
-            return
-        mock = self._sanatize_interceptor(mock)
+        mock_lib.response = self
+        spec.loader.exec_module(mock_lib)
+        return
 
         # Load interceptor
         spec = importlib.util.spec_from_file_location(mock.name, str(mock))
-        mock_lib = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mock_lib)
-        mock_lib.response = self
-
-        # Register for future use.
-        self._registered_mocks[mock.stem] = mock_lib
-        log.debug(f"{mock.name} registered")
-        return
+        mock = self._sanatize_interceptor(mock)
 
     def _apply(self, mock_lib: str) -> bool:
         """
