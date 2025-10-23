@@ -312,12 +312,6 @@ class Response:
                     if _interceptor not in self._registered_mocks:
                         self.register(_interceptor)
                     self.apply(_interceptor)
-
-                # Call the original function
-                try:
-                    _ = func(*args, **kwargs)
-                finally:
-                    self.unapply()
                 return _
 
             return _response_wrapper
